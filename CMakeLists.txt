@@ -42,6 +42,7 @@ add_library(grimoire STATIC
     src/error.c
     src/serde.c
     src/panic.c
+    src/event.c
     src/compat.c
     src/window.c
 )
@@ -93,7 +94,7 @@ endif()
 # Testes unitários organizados por módulo
 enable_testing()
 
-foreach(test_name error result serde log arena pool vfs)
+foreach(test_name error result serde log arena pool vfs event)
     add_executable(test_${test_name} tests/test_${test_name}.c)
     target_link_libraries(test_${test_name} PRIVATE TeamSorcerers::grimoire)
     add_test(NAME test_${test_name} COMMAND test_${test_name})
