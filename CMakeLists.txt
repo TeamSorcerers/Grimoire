@@ -36,6 +36,7 @@ FetchContent_MakeAvailable(box2d)
 # Biblioteca da Engine
 add_library(grimoire STATIC
     src/log.c
+    src/vfs.c
     src/pool.c
     src/arena.c
     src/error.c
@@ -91,7 +92,7 @@ endif()
 # Testes unitários organizados por módulo
 enable_testing()
 
-foreach(test_name error result serde log arena pool)
+foreach(test_name error result serde log arena pool vfs)
     add_executable(test_${test_name} tests/test_${test_name}.c)
     target_link_libraries(test_${test_name} PRIVATE TeamSorcerers::grimoire)
     add_test(NAME test_${test_name} COMMAND test_${test_name})
