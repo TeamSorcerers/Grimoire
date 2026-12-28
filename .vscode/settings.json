@@ -1,0 +1,10 @@
+{
+	"clangd.arguments": [
+		"--compile-commands-dir=build",
+		"--background-index",
+		"--header-insertion=never"
+	],
+	"files.associations": {
+		"*.h": "c"
+	}
+}
