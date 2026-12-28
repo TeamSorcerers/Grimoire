@@ -79,10 +79,13 @@ target_compile_options(grimoire PRIVATE
     -Wconversion
 )
 
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT WIN32)
     target_compile_options(grimoire PRIVATE -g -O1 -fsanitize=address,undefined)
     target_link_options(grimoire PUBLIC -fsanitize=address,undefined)
+elseif(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(grimoire PRIVATE -g -O1)
 endif()
+
 
 # Testes unitários organizados por módulo
 enable_testing()
