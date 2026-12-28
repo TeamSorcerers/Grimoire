@@ -10,7 +10,7 @@ Obrigado por contribuir com o **Grimoire**! Este guia explica como configurar o 
 
 ## Clonando o Repositório
 ```bash
-git clone [https://github.com/TeamSorcerers/Grimoire.git](https://github.com/TeamSorcerers/Grimoire.git)
+git clone https://github.com/TeamSorcerers/Grimoire.git
 cd Grimoire
 ```
 
