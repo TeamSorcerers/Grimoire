@@ -5,6 +5,7 @@
 #include "grim/api.h"
 #include "grim/arena.h"
 #include "grim/error.h"
+#include "grim/event.h"
 
 /*
  * Estrutura opaca que encapsula a janela e o contexto de renderização (SDL3)
@@ -51,7 +52,7 @@ typedef struct {
 );
 
 /*
- * Destrói o renderizador, a janela e encerra o subsistema de vídeo do SDL3.
+ * Destrói o renderizador, a janela e encerra o SDL3.
  * Não libera a memória da arena.
  *
  * win: instância da janela.
@@ -60,10 +61,13 @@ GRIM_API void grim_window_shutdown(GrimWindow *win);
 
 /*
  * Processa todos os eventos pendentes do sistema operacional.
+ * Atualiza o estado interno da janela (should_close, dimensões) e, se bus não
+ * for nulo, emite cada evento traduzido no barramento.
  *
  * win: instância da janela.
+ * bus: barramento de eventos opcional (pode ser nullptr).
  */
-GRIM_API void grim_window_poll_events(GrimWindow *win);
+GRIM_API void grim_window_poll_events(GrimWindow *win, GrimEventBus *bus);
 
 /*
  * Informa se o usuário solicitou o fechamento da janela (ex.: botão X).

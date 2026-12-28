@@ -12,6 +12,79 @@ struct GrimWindow {
     bool should_close;
 };
 
+static void emit_sdl_event(GrimEventBus *bus, const SDL_Event *sdl_event) {
+    if (!bus) {
+        return;
+    }
+
+    GrimEvent ev = {};
+
+    switch (sdl_event->type) {
+        case SDL_EVENT_QUIT:
+            ev.type = GRIM_EVENT_QUIT;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_WINDOW_RESIZED:
+            ev.type = GRIM_EVENT_WINDOW_RESIZED;
+            ev.as.window.width = sdl_event->window.data1;
+            ev.as.window.height = sdl_event->window.data2;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_KEY_DOWN:
+            ev.type = GRIM_EVENT_KEY_DOWN;
+            ev.as.key.scancode = (int32_t)sdl_event->key.scancode;
+            ev.as.key.keycode = (int32_t)sdl_event->key.key;
+            ev.as.key.repeat = sdl_event->key.repeat;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_KEY_UP:
+            ev.type = GRIM_EVENT_KEY_UP;
+            ev.as.key.scancode = (int32_t)sdl_event->key.scancode;
+            ev.as.key.keycode = (int32_t)sdl_event->key.key;
+            ev.as.key.repeat = false;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_MOUSE_MOTION:
+            ev.type = GRIM_EVENT_MOUSE_MOVE;
+            ev.as.mouse_move.x = sdl_event->motion.x;
+            ev.as.mouse_move.y = sdl_event->motion.y;
+            ev.as.mouse_move.dx = sdl_event->motion.xrel;
+            ev.as.mouse_move.dy = sdl_event->motion.yrel;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            ev.type = GRIM_EVENT_MOUSE_BUTTON_DOWN;
+            ev.as.mouse_button.button = sdl_event->button.button;
+            ev.as.mouse_button.x = sdl_event->button.x;
+            ev.as.mouse_button.y = sdl_event->button.y;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            ev.type = GRIM_EVENT_MOUSE_BUTTON_UP;
+            ev.as.mouse_button.button = sdl_event->button.button;
+            ev.as.mouse_button.x = sdl_event->button.x;
+            ev.as.mouse_button.y = sdl_event->button.y;
+            grim_event_emit(bus, &ev);
+            break;
+
+        case SDL_EVENT_MOUSE_WHEEL:
+            ev.type = GRIM_EVENT_MOUSE_WHEEL;
+            ev.as.mouse_wheel.x = sdl_event->wheel.x;
+            ev.as.mouse_wheel.y = sdl_event->wheel.y;
+            grim_event_emit(bus, &ev);
+            break;
+
+        default:
+            break;
+    }
+}
+
 GrimError grim_window_init(
     GrimWindow **out_win,
     GrimArena *arena,
@@ -26,13 +99,11 @@ GrimError grim_window_init(
         return GRIM_ERR_IO_READ;
     }
 
-    void *raw = nullptr;
     GrimPtrResult alloc_res = grim_arena_alloc_zero(arena, sizeof(GrimWindow), alignof(GrimWindow));
     if (GRIM_IS_ERR(alloc_res)) {
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        SDL_Quit();
         return alloc_res.err;
     }
-    raw = alloc_res.value;
 
     SDL_WindowFlags flags = 0;
     if (cfg->resizable) {
@@ -43,7 +114,7 @@ GrimError grim_window_init(
     SDL_Window *handle = SDL_CreateWindow(title, cfg->width, cfg->height, flags);
     if (!handle) {
         grim_log(GRIM_LOG_ERROR, "Falha ao criar janela SDL3: %s", SDL_GetError());
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        SDL_Quit();
         return GRIM_ERR_IO_READ;
     }
 
@@ -51,7 +122,7 @@ GrimError grim_window_init(
     if (!renderer) {
         grim_log(GRIM_LOG_ERROR, "Falha ao criar renderer SDL3: %s", SDL_GetError());
         SDL_DestroyWindow(handle);
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        SDL_Quit();
         return GRIM_ERR_IO_READ;
     }
 
@@ -59,7 +130,7 @@ GrimError grim_window_init(
         SDL_SetRenderVSync(renderer, 1);
     }
 
-    GrimWindow *win = (GrimWindow *)raw;
+    GrimWindow *win = (GrimWindow *)alloc_res.value;
     *win = (GrimWindow){
         .handle = handle,
         .renderer = renderer,
@@ -85,10 +156,10 @@ void grim_window_shutdown(GrimWindow *win) {
         SDL_DestroyWindow(win->handle);
         win->handle = nullptr;
     }
-    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    SDL_Quit();
 }
 
-void grim_window_poll_events(GrimWindow *win) {
+void grim_window_poll_events(GrimWindow *win, GrimEventBus *bus) {
     if (!win) {
         return;
     }
@@ -106,6 +177,7 @@ void grim_window_poll_events(GrimWindow *win) {
             default:
                 break;
         }
+        emit_sdl_event(bus, &event);
     }
 }
 
