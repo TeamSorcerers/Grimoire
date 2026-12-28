@@ -43,6 +43,7 @@ add_library(grimoire STATIC
     src/serde.c
     src/panic.c
     src/compat.c
+    src/window.c
 )
 
 add_library(TeamSorcerers::grimoire ALIAS grimoire)
@@ -98,3 +99,5 @@ foreach(test_name error result serde log arena pool vfs)
     add_test(NAME test_${test_name} COMMAND test_${test_name})
 endforeach()
 
+add_executable(sandbox examples/sandbox.c)
+target_link_libraries(sandbox PRIVATE TeamSorcerers::grimoire)
