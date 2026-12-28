@@ -40,6 +40,7 @@ add_library(grimoire STATIC
     src/log.c
     src/panic.c
     src/serde.c
+    src/compat.c
 )
 
 add_library(TeamSorcerers::grimoire ALIAS grimoire)

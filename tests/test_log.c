@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "grim/compat.h"
 #include "grim/log.h"
 #include "grim/panic.h"
 #include "grim/serde.h"
@@ -30,8 +31,7 @@ typedef struct {
 static void capture_sink(const GrimLogEvent *event, void *user_data) {
     SinkCapture *cap = (SinkCapture *)user_data;
     cap->calls++;
-    strncpy(cap->last_msg, event->message, sizeof(cap->last_msg) - 1);
-    cap->last_msg[sizeof(cap->last_msg) - 1] = '\0';
+    grim_str_copy(cap->last_msg, sizeof(cap->last_msg), event->message);
 }
 
 int main(void) {

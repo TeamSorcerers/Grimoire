@@ -1,18 +1,10 @@
 #include "grim/log.h"
+#include "grim/compat.h"
 
-#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-
-#if defined(_WIN32)
-    #include <direct.h>
-    #define grim_mkdir(path) _mkdir(path)
-#else
-    #include <sys/stat.h>
-    #define grim_mkdir(path) mkdir((path), 0755)
-#endif
 
 constexpr size_t MAX_SINKS = 8;
 constexpr size_t LOG_MSG_BUF_SIZE = 1024;
@@ -82,10 +74,7 @@ static const char *base_filename(const char *path) {
 }
 
 static GrimError ensure_dir_exists(const char *dir) {
-    if (!dir || dir[0] == '\0') {
-        return GRIM_OK;
-    }
-    if (grim_mkdir(dir) == 0 || errno == EEXIST) {
+    if (grim_mkdir_p(dir)) {
         return GRIM_OK;
     }
     return GRIM_ERR_IO_READ;
@@ -118,7 +107,7 @@ static void rotate_log_files(void) {
         rename(g_log.file_path, new_path);
     }
 
-    g_log.file = fopen(g_log.file_path, "wb");
+    g_log.file = grim_fopen(g_log.file_path, "wb");
     g_log.current_file_size = 0;
 }
 
@@ -306,7 +295,7 @@ GrimError grim_log_init(const GrimLogConfig *cfg) {
             return GRIM_ERR_OUT_OF_MEMORY;
         }
 
-        g_log.file = fopen(g_log.file_path, "ab");
+        g_log.file = grim_fopen(g_log.file_path, "ab");
         if (!g_log.file) {
             return GRIM_ERR_IO_READ;
         }
